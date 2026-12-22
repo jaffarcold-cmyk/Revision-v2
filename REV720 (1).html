@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0E0F11">
+  <title>REV720</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@400;500;600&display=swap">
+  <style>
+/* REV720 - dark, quiet, offline. Fonts come from fonts/fonts.css (bundled in the APK). */
+
+:root {
+  --bg: #0E0F11;
+  --surface: #16181C;
+  --line: #262930;
+  --line-strong: #3A3E47;
+  --text: #F3F2EE;
+  --muted: #9A9891;
+  --accent: #D97757;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --physics: #60A5FA;
+  --chemistry: #34D399;
+  --biology: #FBBF24;
+
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Charter, Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Capacitor injects --safe-area-inset-* on older WebViews; env() covers newer ones. */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --inset-top: var(--safe-area-inset-top, var(--sat));
+  --inset-bottom: var(--safe-area-inset-bottom, var(--sab));
+  --nav-h: 60px;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+input { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+main { flex: 1; min-height: 0; position: relative; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--inset-top) + 20px) 20px 32px;
+}
+.screen.active { display: block; }
+
+/* ---------- Header ---------- */
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.top h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 31px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.top p { color: var(--muted); font-size: 13px; margin-top: 5px; }
+
+.icon-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--muted);
+  margin: -6px -10px 0 0;
+  transition: color 0.2s, background 0.2s;
+}
+.icon-btn:active { background: var(--surface); color: var(--text); }
+
+/* ---------- Surfaces ---------- */
+.card, .group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.group { overflow: hidden; }
+
+/* ---------- Quick add ---------- */
+.quick { padding: 14px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+.field {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 18px;
+  outline: 0;
+  transition: border-color 0.2s;
+}
+.field::placeholder { color: #7C7B75; font-weight: 400; }
+.field:focus { border-color: var(--accent); }
+.field.invalid { border-color: var(--accent); animation: shake 0.35s; }
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.chips { display: flex; gap: 8px; }
+.chip {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.chip.physics { --c: var(--physics); }
+.chip.chemistry { --c: var(--chemistry); }
+.chip.biology { --c: var(--biology); }
+.chip.all { --c: var(--accent); }
+.chip[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--c);
+  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--c) 11%, transparent);
+}
+
+.row { display: flex; gap: 10px; align-items: center; }
+
+.datepill {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s, color 0.2s;
+}
+.datepill svg { flex: none; }
+.datepill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.datepill.custom { border-color: var(--line-strong); color: var(--text); }
+.datepill input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 16px;
+}
+
+.btn-primary {
+  flex: none;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #0E0F11;
+  font-weight: 600;
+  font-size: 15px;
+  transition: transform 0.15s, filter 0.2s;
+}
+.btn-primary:active { transform: scale(0.97); filter: brightness(0.95); }
+
+.btn-ghost {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text);
+  transition: background 0.2s;
+}
+.btn-ghost:active { background: var(--bg); }
+
+/* ---------- Due today ---------- */
+.counter { display: flex; align-items: baseline; gap: 9px; }
+.count {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 27px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.count-label { color: var(--muted); font-size: 14px; }
+
+.bar { height: 3px; border-radius: 2px; background: var(--line); margin: 12px 0 16px; overflow: hidden; }
+.bar i {
+  display: block; height: 100%; width: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 8px 14px 16px;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.item + .item { border-top: 1px solid var(--line); }
+.item .info { flex: 1; min-width: 0; }
+.item .name {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.item .meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.subj { display: inline-flex; align-items: center; gap: 6px; }
+.subj::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+.pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 12px; font-weight: 500;
+}
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px; font-weight: 600;
+}
+
+.check {
+  flex: none;
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+}
+.check span {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  display: grid; place-items: center;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+.check:active span { transform: scale(0.9); }
+.check svg {
+  width: 16px; height: 16px;
+  fill: none;
+  stroke: #0E0F11; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 22; stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.3s 0.08s;
+}
+.item.completing .check span, .item.done .check span { background: var(--accent); border-color: var(--accent); }
+.item.completing .check svg, .item.done .check svg { stroke-dashoffset: 0; }
+.item.completing { opacity: 0.45; transform: translateX(6px); }
+.item.done .name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.item.done .meta { opacity: 0.6; }
+
+.sub { color: var(--muted); font-size: 13px; font-weight: 500; margin: 24px 4px 10px; }
+
+.alldone { display: flex; align-items: center; gap: 14px; padding: 18px 16px; }
+.alldone .mark {
+  flex: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid; place-items: center;
+}
+.alldone .mark svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.alldone p { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.3; }
+.alldone .hint { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+/* ---------- Topics ---------- */
+.filters { margin-bottom: 18px; gap: 6px; }
+.filters .chip { height: 38px; font-size: 12.5px; gap: 5px; padding: 0 2px; }
+.filters .chip.all { flex: 0.7; }
+
+.tcard { padding: 16px 16px 14px; margin-bottom: 12px; }
+.tcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tcard .tname {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.25;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.tcard .learned { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.tcard .subj { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+
+.del {
+  flex: none;
+  height: 36px; min-width: 36px;
+  padding: 0 9px;
+  margin: -4px -6px 0 0;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: var(--muted);
+  font-size: 13px; font-weight: 500;
+  transition: color 0.2s, background 0.2s;
+}
+.del svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.del span { display: none; }
+.del.armed { color: var(--accent); background: var(--accent-soft); }
+.del.armed span { display: inline; }
+
+/* The trail spaces the five stages the way the intervals expand: tight early, wide later. */
+.trail { position: relative; height: 48px; margin: 20px 6px 6px; }
+.trail-line, .trail-fill { position: absolute; top: 8px; height: 2px; border-radius: 1px; }
+.trail-line { background: var(--line-strong); }
+.trail-fill { background: var(--accent); }
+.node {
+  position: absolute; top: 0;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.node .d {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  display: grid; place-items: center;
+}
+.node .lbl { font-size: 11.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.node.done .d { background: var(--accent); border-color: var(--accent); }
+.node.due .d { border-color: var(--accent); }
+.node.late .d::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.node.done .lbl, .node.due .lbl { color: var(--text); }
+
+.next { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.next b { color: var(--text); font-weight: 500; }
+.next.hot b { color: var(--accent); }
+
+.empty { color: var(--muted); font-size: 14px; padding: 8px 4px; line-height: 1.5; }
+
+/* ---------- Bottom navigation ---------- */
+.tabs {
+  flex: none;
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding-bottom: var(--inset-bottom);
+}
+.tab {
+  height: var(--nav-h);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--muted);
+  font-size: 12px; font-weight: 500;
+  transition: color 0.2s;
+}
+.tab svg { width: 22px; height: 22px; transition: color 0.2s; }
+.tab[aria-selected="true"] { color: var(--text); }
+.tab[aria-selected="true"] svg { color: var(--accent); }
+body.kb .tabs { display: none; }
+
+/* ---------- Settings sheet ---------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(0, 0, 0, 0.58);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.3s;
+}
+.backdrop.open { opacity: 1; visibility: visible; transition: opacity 0.25s; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 20px 20px calc(var(--inset-bottom) + 24px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.backdrop.open .sheet { transform: none; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sheet-head h2 { font-family: var(--serif); font-weight: 500; font-size: 26px; letter-spacing: -0.01em; }
+.sheet-head .icon-btn { margin: 0 -10px 0 0; }
+.sheet-sub { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.sheet-text { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+.sheet-actions { display: flex; gap: 10px; }
+.confirm { margin-top: 16px; padding: 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--bg); }
+.confirm[hidden] { display: none; }
+.confirm p { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+.backup-msg { min-height: 20px; margin-top: 14px; font-size: 13.5px; color: var(--accent); }
+.sheet-foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; z-index: 30;
+  bottom: calc(var(--nav-h) + var(--inset-bottom) + 16px);
+  max-width: calc(100% - 40px);
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: #20232A;
+  color: var(--text);
+  font-size: 14px;
+  text-align: center;
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.backup-text{width:100%;margin-top:12px;min-height:96px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:12px/1.4 var(--sans);resize:none;outline:0;-webkit-user-select:text;user-select:text}
+.backup-text:focus{border-color:var(--accent)}
+</style>
+</head>
+<body>
+  <div id="app">
+    <main>
+      <!-- TODAY -->
+      <section id="screen-today" class="screen active" aria-label="Today">
+        <header class="top">
+          <div>
+            <h1 id="dateTitle">Today</h1>
+            <p id="dateYear"></p>
+          </div>
+          <button id="openSettings" class="icon-btn" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </header>
+
+        <!-- Quick add -->
+        <section class="card quick" aria-label="Add a topic">
+          <input id="nameInput" class="field" type="text" maxlength="100" placeholder="Topic or chapter name"
+                 autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Topic or chapter name">
+          <div class="chips" id="subjectChips" role="group" aria-label="Subject">
+            <button type="button" class="chip physics" data-subject="physics" aria-pressed="true"><i class="dot"></i>Physics</button>
+            <button type="button" class="chip chemistry" data-subject="chemistry" aria-pressed="false"><i class="dot"></i>Chemistry</button>
+            <button type="button" class="chip biology" data-subject="biology" aria-pressed="false"><i class="dot"></i>Biology</button>
+          </div>
+          <div class="row">
+            <label class="datepill" id="datePill">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span id="dateLabel">Learned today</span>
+              <input id="dateInput" type="date" aria-label="Date learned">
+            </label>
+            <button id="addBtn" class="btn-primary" type="button">Add Topic</button>
+          </div>
+        </section>
+
+        <!-- Due today -->
+        <section class="due" aria-label="Due today">
+          <div class="counter" id="counter" role="status" aria-live="polite">
+            <span class="count" id="count">0 / 0</span>
+            <span class="count-label">Done Today</span>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+          <div id="dueList"></div>
+        </section>
+      </section>
+
+      <!-- TOPICS -->
+      <section id="screen-topics" class="screen" aria-label="Topics">
+        <header class="top">
+          <div>
+            <h1>Topics</h1>
+            <p id="topicCount">0 topics</p>
+          </div>
+        </header>
+        <div class="chips filters" id="filterChips" role="group" aria-label="Filter by subject">
+          <button type="button" class="chip all" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip physics" data-filter="physics" aria-pressed="false"><i class="dot"></i>Physics</button>
+          <button type="button" class="chip chemistry" data-filter="chemistry" aria-pressed="false"><i class="dot"></i>Chemistry</button>
+          <button type="button" class="chip biology" data-filter="biology" aria-pressed="false"><i class="dot"></i>Biology</button>
+        </div>
+        <div id="topicList"></div>
+      </section>
+    </main>
+
+    <nav class="tabs" role="tablist" aria-label="Main">
+      <button id="tab-today" class="tab" type="button" role="tab" data-tab="today" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+        <span>Today</span>
+      </button>
+      <button id="tab-topics" class="tab" type="button" role="tab" data-tab="topics" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        <span>Topics</span>
+      </button>
+    </nav>
+
+    <!-- SETTINGS -->
+    <div class="backdrop" id="backdrop" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="sheet-head">
+          <h2 id="settingsTitle">Settings</h2>
+          <button id="closeSettings" class="icon-btn" type="button" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <h3 class="sheet-sub">Backup</h3>
+        <p class="sheet-text">Your topics are stored in this browser on this phone. Export copies a JSON backup. Keep it in Notes or send it to yourself. To restore, paste it into the box and tap Import.</p>
+        <div class="sheet-actions">
+          <button id="exportBtn" class="btn-ghost" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            Export backup
+          </button>
+          <button id="importBtn" class="btn-ghost" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 19h16"/></svg>
+            Import backup
+          </button>
+        </div>
+        <textarea id="backupText" class="backup-text" placeholder="Export fills this box. To restore, paste a backup here and tap Import backup." spellcheck="false" aria-label="Backup text"></textarea>
+        <div id="importConfirm" class="confirm" hidden>
+          <p id="importConfirmText"></p>
+          <div class="sheet-actions">
+            <button id="importCancel" class="btn-ghost" type="button">Cancel</button>
+            <button id="importApply" class="btn-primary" type="button">Replace topics</button>
+          </div>
+        </div>
+        <p id="backupMsg" class="backup-msg" role="status" aria-live="polite"></p>
+        <p class="sheet-foot">Revision schedule: +1, +3, +7, +16 and +35 days after the date learned.</p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+/* REV720 - spaced revision on the Ebbinghaus forgetting curve.
+ * Every stage is measured from the Date Learned: +1d, +3d, +7d, +16d, +35d.
+ * All data stays on the device (Capacitor Preferences, mirrored to localStorage).
+ */
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * Constants
+   * ------------------------------------------------------------------ */
+  var INTERVALS = [1, 3, 7, 16, 35];
+  var STAGES = INTERVALS.map(function (d) { return '+' + d + 'd'; });
+
+  var SUBJECTS = {
+    physics:   { label: 'Physics',   color: '#60A5FA' },
+    chemistry: { label: 'Chemistry', color: '#34D399' },
+    biology:   { label: 'Biology',   color: '#FBBF24' }
+  };
+  var SUBJECT_ORDER = ['physics', 'chemistry', 'biology'];
+
+  var STORE_KEY = 'rev720.data.v1';
+  var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
+
+  /* ------------------------------------------------------------------ *
+   * Date helpers (all dates are local "YYYY-MM-DD" strings)
+   * ------------------------------------------------------------------ */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function parts(key) {
+    var p = key.split('-');
+    var y = +p[0], m = +p[1], d = +p[2];
+    return { y: y, m: m, d: d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() };
+  }
+
+  function dayNum(key) {
+    var p = parts(key);
+    return Math.round(Date.UTC(p.y, p.m - 1, p.d) / 86400000);
+  }
+
+  function addDays(key, n) {
+    var p = parts(key);
+    var t = new Date(Date.UTC(p.y, p.m - 1, p.d) + n * 86400000);
+    return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
+  }
+
+  function diffDays(a, b) { return dayNum(a) - dayNum(b); }
+
+  function isKey(k) {
+    return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && addDays(k, 0) === k;
+  }
+
+  function shortDate(k) { var p = parts(k); return p.d + ' ' + MON3[p.m - 1]; }
+  function fullDate(k) { var p = parts(k); return p.d + ' ' + MON3[p.m - 1] + ' ' + p.y; }
+  function dowDate(k) { var p = parts(k); return DOW3[p.dow] + ', ' + p.d + ' ' + MON3[p.m - 1]; }
+
+  function relDate(k, today) {
+    var diff = diffDays(k, today);
+    if (diff === 0) return 'today';
+    if (diff === 1) return 'tomorrow';
+    return dowDate(k);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Misc helpers
+   * ------------------------------------------------------------------ */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+
+  /* Capacitor plugins without a bundler: window.Capacitor.Plugins / registerPlugin */
+  function plugin(name) {
+    var C = window.Capacitor;
+    try {
+      if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+      if (C.Plugins && C.Plugins[name]) return C.Plugins[name];
+      if (C.registerPlugin) return C.registerPlugin(name);
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+
+  function haptic(kind) {
+    var H = plugin('Haptics');
+    try {
+      if (H) {
+        H.impact({ style: kind === 'medium' ? 'MEDIUM' : 'LIGHT' });
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(kind === 'medium' ? 22 : 10);
+    } catch (e) { /* haptics are optional */ }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * State + storage
+   * ------------------------------------------------------------------ */
+  var state = { topics: [], lastSubject: 'physics' };
+  var draft = { subject: 'physics', date: null };   // date null = today
+  var currentTab = 'today';
+  var topicFilter = 'all';
+  var currentDay = todayKey();
+  var armedId = null;
+  var armTimer = null;
+  var toastTimer = null;
+  var pendingImport = null;
+
+  function cleanTopic(t) {
+    if (!t || typeof t.name !== 'string') return null;
+    var name = t.name.replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (!name || typeof t.subject !== 'string' || !has(SUBJECTS, t.subject) || !isKey(t.learned)) return null;
+    var done = INTERVALS.map(function (_, i) {
+      return Array.isArray(t.done) && isKey(t.done[i]) ? t.done[i] : null;
+    });
+    var id = (typeof t.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(t.id)) ? t.id : uid();
+    return { id: id, name: name, subject: t.subject, learned: t.learned, done: done };
+  }
+
+  function cleanTopics(list) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var t = cleanTopic(raw);
+      if (!t) return;
+      while (seen[t.id]) t.id = uid();
+      seen[t.id] = true;
+      out.push(t);
+    });
+    return out;
+  }
+
+  function serialize() {
+    return JSON.stringify({ topics: state.topics, lastSubject: state.lastSubject });
+  }
+
+  function save() {
+    var raw = serialize();
+    try { localStorage.setItem(STORE_KEY, raw); } catch (e) { /* storage full or unavailable */ }
+    var P = plugin('Preferences');
+    if (P) { try { P.set({ key: STORE_KEY, value: raw }); } catch (e) { /* ignore */ } }
+  }
+
+  async function loadState() {
+    var raw = null;
+    var P = plugin('Preferences');
+    if (P) {
+      try { var r = await P.get({ key: STORE_KEY }); raw = r && r.value; } catch (e) { raw = null; }
+    }
+    if (!raw) {
+      try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      state.topics = cleanTopics(data.topics);
+      if (typeof data.lastSubject === 'string' && has(SUBJECTS, data.lastSubject)) state.lastSubject = data.lastSubject;
+    } catch (e) { /* corrupt data: start clean rather than crash */ }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Forgetting-curve scheduling
+   * ------------------------------------------------------------------ */
+  function dueDate(t, i) { return addDays(t.learned, INTERVALS[i]); }
+
+  function byId(id) {
+    for (var i = 0; i < state.topics.length; i++) if (state.topics[i].id === id) return state.topics[i];
+    return null;
+  }
+
+  function nextStage(t) {
+    for (var i = 0; i < INTERVALS.length; i++) if (!t.done[i]) return i;
+    return -1;
+  }
+
+  /* pending = due today or overdue and not checked off; completed = checked off today */
+  function collectDue(today) {
+    var pending = [];
+    var completed = [];
+    state.topics.forEach(function (t) {
+      for (var i = 0; i < INTERVALS.length; i++) {
+        var due = dueDate(t, i);
+        if (t.done[i]) {
+          if (t.done[i] === today) completed.push({ t: t, i: i, due: due });
+        } else if (due <= today) {
+          pending.push({ t: t, i: i, due: due });
+        }
+      }
+    });
+    function cmp(a, b) {
+      if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+      var sa = SUBJECT_ORDER.indexOf(a.t.subject), sb = SUBJECT_ORDER.indexOf(b.t.subject);
+      if (sa !== sb) return sa - sb;
+      if (a.t.name !== b.t.name) return a.t.name.localeCompare(b.t.name);
+      return a.i - b.i;
+    }
+    pending.sort(cmp);
+    completed.sort(cmp);
+    return { pending: pending, completed: completed };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Rendering - Today
+   * ------------------------------------------------------------------ */
+  function updateCounter() {
+    var c = collectDue(todayKey());
+    var total = c.pending.length + c.completed.length;
+    $('count').textContent = c.completed.length + ' / ' + total;
+    $('barFill').style.width = total ? (c.completed.length / total * 100) + '%' : '0%';
+  }
+
+  function itemHTML(r, today, done) {
+    var t = r.t, i = r.i;
+    var s = SUBJECTS[t.subject];
+    var late = !done && r.due < today;
+    var label = (done ? 'Undo ' : 'Mark ') + t.name + ' ' + STAGES[i] + ' revision' + (done ? '' : ' done');
+    return '<div class="item' + (done ? ' done' : '') + '" data-id="' + t.id + '" data-stage="' + i + '">' +
+      '<div class="info">' +
+        '<div class="name">' + esc(t.name) + '</div>' +
+        '<div class="meta">' +
+          '<span class="subj" style="--c:' + s.color + '">' + s.label + '</span>' +
+          '<span class="pill">' + STAGES[i] + '</span>' +
+          (late ? '<span class="badge">Overdue</span><span>was due ' + shortDate(r.due) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="check" aria-label="' + esc(label) + '"><span>' + CHECK_SVG + '</span></button>' +
+    '</div>';
+  }
+
+  function renderToday() {
+    var today = todayKey();
+    var p = parts(today);
+    $('dateTitle').textContent = DOW[p.dow] + ', ' + p.d + ' ' + MONTHS[p.m - 1];
+    $('dateYear').textContent = String(p.y);
+
+    var c = collectDue(today);
+    updateCounter();
+
+    var html = '';
+    if (c.pending.length) {
+      html += '<div class="group">' + c.pending.map(function (r) { return itemHTML(r, today, false); }).join('') + '</div>';
+    } else {
+      html += '<div class="group alldone"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div>' +
+        '<p>All revisions for today are done.</p>' +
+        (state.topics.length ? '' : '<p class="hint">Add a topic above to start its revision schedule.</p>') +
+        '</div></div>';
+    }
+    if (c.completed.length) {
+      html += '<h2 class="sub">Completed today</h2><div class="group">' +
+        c.completed.map(function (r) { return itemHTML(r, today, true); }).join('') + '</div>';
+    }
+    $('dueList').innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Rendering - Topics
+   * ------------------------------------------------------------------ */
+  var POS = INTERVALS.map(function (d) {
+    return 7 + 86 * (Math.sqrt(d) - 1) / (Math.sqrt(35) - 1);
+  });
+
+  function trailHTML(t, today) {
+    var lastDone = -1;
+    t.done.forEach(function (d, i) { if (d) lastDone = i; });
+    var fill = lastDone >= 0 ? POS[lastDone] - POS[0] : 0;
+    var descr = [];
+    var nodes = INTERVALS.map(function (d, i) {
+      var due = addDays(t.learned, d);
+      var cls = 'future', word = 'upcoming';
+      if (t.done[i]) { cls = 'done'; word = 'done'; }
+      else if (due < today) { cls = 'due late'; word = 'overdue'; }
+      else if (due === today) { cls = 'due'; word = 'due today'; }
+      descr.push(STAGES[i] + ' ' + word);
+      return '<div class="node ' + cls + '" style="left:' + POS[i].toFixed(2) + '%"><span class="d"></span><span class="lbl">' + STAGES[i] + '</span></div>';
+    }).join('');
+    return '<div class="trail" role="img" aria-label="' + descr.join(', ') + '">' +
+      '<i class="trail-line" style="left:' + POS[0].toFixed(2) + '%;width:' + (POS[4] - POS[0]).toFixed(2) + '%"></i>' +
+      '<i class="trail-fill" style="left:' + POS[0].toFixed(2) + '%;width:' + fill.toFixed(2) + '%"></i>' +
+      nodes + '</div>';
+  }
+
+  function nextHTML(t, today) {
+    var ni = nextStage(t);
+    if (ni < 0) return '<p class="next"><b>All five revisions complete</b></p>';
+    var due = dueDate(t, ni);
+    if (due < today) return '<p class="next hot"><b>Overdue</b> since ' + dowDate(due) + '</p>';
+    if (due === today) return '<p class="next hot"><b>Due today</b> for the ' + STAGES[ni] + ' revision</p>';
+    return '<p class="next">Next revision <b>' + dowDate(due) + '</b></p>';
+  }
+
+  function topicHTML(t, today) {
+    var s = SUBJECTS[t.subject];
+    return '<article class="card tcard" data-id="' + t.id + '">' +
+      '<div class="tcard-head">' +
+        '<div>' +
+          '<span class="subj" style="--c:' + s.color + '">' + s.label + '</span>' +
+          '<div class="tname">' + esc(t.name) + '</div>' +
+          '<div class="learned">Learned ' + fullDate(t.learned) + '</div>' +
+        '</div>' +
+        '<button type="button" class="del" data-del="' + t.id + '" aria-label="Delete ' + esc(t.name) + '">' + TRASH_SVG + '<span>Tap again to delete</span></button>' +
+      '</div>' +
+      trailHTML(t, today) +
+      nextHTML(t, today) +
+    '</article>';
+  }
+
+  function renderTopics() {
+    var today = todayKey();
+    var n = state.topics.length;
+    $('topicCount').textContent = n === 1 ? '1 topic' : n + ' topics';
+
+    Array.prototype.forEach.call(document.querySelectorAll('#filterChips .chip'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.filter === topicFilter));
+    });
+
+    var list = state.topics.filter(function (t) { return topicFilter === 'all' || t.subject === topicFilter; });
+    list.sort(function (a, b) {
+      var na = nextStage(a), nb = nextStage(b);
+      var da = na < 0 ? '9999-12-31' : dueDate(a, na);
+      var db = nb < 0 ? '9999-12-31' : dueDate(b, nb);
+      if (da !== db) return da < db ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    if (!list.length) {
+      $('topicList').innerHTML = '<p class="empty">' + (n
+        ? 'No ' + SUBJECTS[topicFilter].label + ' topics yet.'
+        : 'No topics yet. Add one from the Today tab.') + '</p>';
+    } else {
+      $('topicList').innerHTML = list.map(function (t) { return topicHTML(t, today); }).join('');
+    }
+    armedId = null;
+  }
+
+  function renderAll() {
+    renderToday();
+    renderTopics();
+    updateDatePill();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Quick add
+   * ------------------------------------------------------------------ */
+  function updateDatePill() {
+    var today = todayKey();
+    var input = $('dateInput');
+    input.max = today;
+    input.value = draft.date || today;
+    var label = 'Learned today';
+    if (draft.date) label = diffDays(today, draft.date) === 1 ? 'Learned yesterday' : 'Learned ' + fullDate(draft.date);
+    $('dateLabel').textContent = label;
+    $('datePill').classList.toggle('custom', !!draft.date);
+  }
+
+  function setDraftSubject(s) {
+    draft.subject = s;
+    Array.prototype.forEach.call(document.querySelectorAll('#subjectChips .chip'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.subject === s));
+    });
+  }
+
+  function addTopic() {
+    var input = $('nameInput');
+    var name = input.value.replace(/\s+/g, ' ').trim();
+    if (!name) {
+      input.classList.remove('invalid');
+      void input.offsetWidth;
+      input.classList.add('invalid');
+      input.focus();
+      haptic('light');
+      toast('Enter a topic or chapter name first.');
+      return;
+    }
+    var today = todayKey();
+    var learned = draft.date || today;
+    var t = { id: uid(), name: name.slice(0, 100), subject: draft.subject, learned: learned, done: INTERVALS.map(function () { return null; }) };
+    state.topics.push(t);
+    state.lastSubject = draft.subject;
+    save();
+
+    input.value = '';
+    input.classList.remove('invalid');
+    input.blur();
+    draft.date = null;
+
+    haptic('medium');
+    renderAll();
+
+    var first = dueDate(t, 0);
+    toast(first <= today
+      ? 'Added. Its first revision is due now.'
+      : 'Added. First revision ' + relDate(first, today) + '.');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Tabs, toast, settings sheet
+   * ------------------------------------------------------------------ */
+  function setTab(tab) {
+    currentTab = tab;
+    $('screen-today').classList.toggle('active', tab === 'today');
+    $('screen-topics').classList.toggle('active', tab === 'topics');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    });
+    if (tab === 'topics') renderTopics();
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  var sheetOpen = false;
+
+  function openSheet() {
+    sheetOpen = true;
+    $('backupMsg').textContent = '';
+    clearImport();
+    var b = $('backdrop');
+    b.classList.add('open');
+    b.setAttribute('aria-hidden', 'false');
+    haptic('light');
+  }
+
+  function closeSheet() {
+    sheetOpen = false;
+    var b = $('backdrop');
+    b.classList.remove('open');
+    b.setAttribute('aria-hidden', 'true');
+    clearImport();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Backup: export / import (JSON)
+   * ------------------------------------------------------------------ */
+  function setBackupMsg(msg) { $('backupMsg').textContent = msg; }
+
+  function clearImport() {
+    pendingImport = null;
+    $('importConfirm').hidden = true;
+  }
+
+  async function exportBackup() {
+    var payload = JSON.stringify({ app: 'REV720', version: 1, exportedAt: new Date().toISOString(), intervals: INTERVALS, topics: state.topics });
+    var box = $('backupText');
+    box.value = payload;
+    box.focus();
+    box.select();
+    var copied = false;
+    try { await navigator.clipboard.writeText(payload); copied = true; } catch (e) {
+      try { copied = document.execCommand('copy'); } catch (e2) { copied = false; }
+    }
+    setBackupMsg(copied ? 'Backup copied. Paste it into Notes to keep it.' : 'Backup is in the box. Press and hold it, then tap Copy.');
+  }
+
+  function applyImport(topics) {
+    state.topics = topics;
+    save();
+    clearImport();
+    renderAll();
+    setBackupMsg('Imported ' + topics.length + (topics.length === 1 ? ' topic.' : ' topics.'));
+    haptic('medium');
+  }
+
+  async function onImportText(text) {
+    try {
+      var data = JSON.parse(text);
+      var list = Array.isArray(data) ? data : (data && data.topics);
+      if (!Array.isArray(list)) throw new Error('not a backup');
+      var topics = cleanTopics(list);
+      if (!topics.length && list.length) throw new Error('no valid topics');
+      if (!state.topics.length) { applyImport(topics); return; }
+      pendingImport = topics;
+      $('importConfirmText').textContent =
+        'Replace your ' + state.topics.length + (state.topics.length === 1 ? ' topic' : ' topics') +
+        ' with the ' + topics.length + (topics.length === 1 ? ' topic' : ' topics') + ' in this backup?';
+      $('importConfirm').hidden = false;
+      setBackupMsg('');
+    } catch (e) {
+      clearImport();
+      setBackupMsg('That is not a REV720 backup. Paste the text you exported from REV720.');
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Events
+   * ------------------------------------------------------------------ */
+  function disarmDelete() {
+    clearTimeout(armTimer);
+    armedId = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.del.armed'), function (b) { b.classList.remove('armed'); });
+  }
+
+  function bind() {
+    // Quick add
+    $('addBtn').addEventListener('click', addTopic);
+    $('nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addTopic(); } });
+    $('nameInput').addEventListener('input', function () { this.classList.remove('invalid'); });
+    $('subjectChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (!b) return;
+      setDraftSubject(b.dataset.subject);
+      haptic('light');
+    });
+    $('dateInput').addEventListener('change', function () {
+      var v = this.value, today = todayKey();
+      draft.date = (isKey(v) && v < today) ? v : null;
+      updateDatePill();
+      haptic('light');
+    });
+
+    // Today list: check off / undo
+    $('dueList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.check');
+      if (!btn) return;
+      var row = btn.closest('.item');
+      if (!row || row.dataset.busy) return;
+      var t = byId(row.dataset.id);
+      if (!t) return;
+      var i = +row.dataset.stage;
+      var wasDone = !!t.done[i];
+      t.done[i] = wasDone ? null : todayKey();
+      save();
+      haptic(wasDone ? 'light' : 'medium');
+      row.dataset.busy = '1';
+      if (wasDone) row.classList.remove('done'); else row.classList.add('completing');
+      updateCounter();
+      setTimeout(function () { renderToday(); renderTopics(); }, wasDone ? 140 : 400);
+    });
+
+    // Topics: filter + delete
+    $('filterChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (!b) return;
+      topicFilter = b.dataset.filter;
+      haptic('light');
+      renderTopics();
+    });
+    $('topicList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del]');
+      if (!b) return;
+      var id = b.dataset.del;
+      if (armedId === id) {
+        clearTimeout(armTimer);
+        armedId = null;
+        state.topics = state.topics.filter(function (t) { return t.id !== id; });
+        save();
+        haptic('medium');
+        renderAll();
+        toast('Topic deleted.');
+      } else {
+        disarmDelete();
+        armedId = id;
+        b.classList.add('armed');
+        haptic('light');
+        armTimer = setTimeout(disarmDelete, 3200);
+      }
+    });
+
+    // Tabs
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.addEventListener('click', function () {
+        if (currentTab !== b.dataset.tab) haptic('light');
+        setTab(b.dataset.tab);
+      });
+    });
+
+    // Settings
+    $('openSettings').addEventListener('click', openSheet);
+    $('closeSettings').addEventListener('click', closeSheet);
+    $('backdrop').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+    $('exportBtn').addEventListener('click', exportBackup);
+    $('importBtn').addEventListener('click', function () {
+      var v = $('backupText').value.trim();
+      if (!v) { setBackupMsg('Paste your backup into the box first, then tap Import backup.'); return; }
+      onImportText(v);
+    });
+    $('importCancel').addEventListener('click', function () { clearImport(); });
+    $('importApply').addEventListener('click', function () { if (pendingImport) applyImport(pendingImport); });
+
+    // Hide the tab bar while the keyboard is open
+    document.addEventListener('focusin', function (e) {
+      if (e.target.classList && e.target.classList.contains('field')) document.body.classList.add('kb');
+    });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        if (!a || !a.classList || !a.classList.contains('field')) document.body.classList.remove('kb');
+      }, 60);
+    });
+
+    // Midnight rollover and returning to the app
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    setInterval(tick, 30000);
+  }
+
+  function tick() {
+    var d = todayKey();
+    if (d !== currentDay) {
+      currentDay = d;
+      renderAll();
+    }
+  }
+
+  function setupNative() {
+    var App = plugin('App');
+    if (!App) return;
+    try {
+      App.addListener('backButton', function () {
+        if (sheetOpen) { closeSheet(); return; }
+        if (currentTab !== 'today') { setTab('today'); return; }
+        App.exitApp();
+      });
+      App.addListener('resume', tick);
+    } catch (e) { /* the system back button still works by default */ }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Start
+   * ------------------------------------------------------------------ */
+  async function init() {
+    await loadState();
+    draft.subject = state.lastSubject;
+    bind();
+    setDraftSubject(draft.subject);
+    renderAll();
+    setupNative();
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
