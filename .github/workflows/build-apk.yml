@@ -1,0 +1,110 @@
+name: Build REV720 APK
+
+# Needs only two files in the repo:
+#   REV720.html                      (in the repo root)
+#   .github/workflows/build-apk.yml  (this file)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      # Keeps the same signing key between builds so a new APK installs over the old one.
+      - name: Remember the signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: rev720-debug-keystore-v1
+
+      - name: Create the app project
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund "@capacitor/core@^8" "@capacitor/android@^8" "@capacitor/app@^8" "@capacitor/haptics@^8" "@capacitor/preferences@^8"
+          npm install --no-audit --no-fund --save-dev "@capacitor/cli@^8"
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.rev720.app",
+            "appName": "REV720",
+            "webDir": "www",
+            "backgroundColor": "#0E0F11",
+            "android": { "backgroundColor": "#0E0F11" },
+            "plugins": {
+              "SystemBars": { "insetsHandling": "css", "style": "DARK", "hidden": false }
+            }
+          }
+          EOF
+          mkdir -p www
+          cp REV720.html www/index.html
+
+      - name: Generate the Android project
+        run: npx cap add android
+
+      - name: Patch Android project (dark splash background, version number)
+        run: |
+          STYLES=android/app/src/main/res/values/styles.xml
+          if [ -f "$STYLES" ] && grep -q 'parent="Theme.SplashScreen"' "$STYLES" && ! grep -q 'windowSplashScreenBackground' "$STYLES"; then
+            sed -i '/<style name="AppTheme.NoActionBarLaunch"/a\<item name="windowSplashScreenBackground">#0E0F11</item>' "$STYLES"
+          fi
+          GRADLE=android/app/build.gradle
+          if [ -f "$GRADLE" ]; then
+            sed -i "s/versionCode [0-9][0-9]*/versionCode ${GITHUB_RUN_NUMBER}/" "$GRADLE"
+            sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" "$GRADLE"
+          fi
+
+      - name: Sync web assets into the Android project
+        run: npx cap sync android
+
+      - name: Build APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the file REV720.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk REV720.apk
+          ls -lh REV720.apk
+
+      - name: Upload APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: REV720-apk
+          path: REV720.apk
+          if-no-files-found: error
+
+      - name: Publish a release with REV720.apk attached
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: REV720 build ${{ github.run_number }}
+          body: Download REV720.apk below and open it on your Android phone to install.
+          files: REV720.apk
+          make_latest: true
+          
